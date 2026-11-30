@@ -3,7 +3,12 @@
   "version": "1.0.0",
   "description": "https://mchlwall.github.io/site/",
   "main": "index.js",
-  "scripts": {},
+  "scripts": {
+    "test": "playwright test",
+    "test:ui": "playwright test --ui",
+    "report": "playwright show-report",
+    "codegen": "playwright codegen https://mchlwall.github.io/site"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/mchlwall/site.git"
