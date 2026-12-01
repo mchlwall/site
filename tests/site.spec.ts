@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 // to do - add selectors file
 
 test('full page functionality', async ({ page }) => {
-  await page.goto('/site');
+  await page.goto('./');
 
   // Main elements
   await expect(page).toHaveTitle(/Michael Wall/);

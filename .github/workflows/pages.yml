@@ -53,6 +53,12 @@ jobs:
           cp index.html style.css _site/
           if [ -d "assets" ]; then cp -r assets _site/; fi
 
+      - name: Download Playwright Report
+        uses: actions/download-artifact@v4
+        with:
+          name: playwright-report
+          path: _site/playwright-report
+
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
