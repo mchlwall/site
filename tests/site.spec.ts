@@ -1,26 +1,50 @@
 import { test, expect } from '@playwright/test';
 
-test('has page elements', async ({ page }) => {
+// to do - add selectors file
+
+test('full page functionality', async ({ page }) => {
   await page.goto('/site');
 
   // Main elements
   await expect(page).toHaveTitle(/Michael Wall/);
-  await expect(page.getByRole('img', { name: 'Test and Deploy' })).toBeVisible();
+  const badge = page.getByRole('img', { name: 'Test and Deploy' });
+  await expect(badge).toBeVisible();
+  expect(await badge.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
   
   // projects
-  await page.getByRole('link', { name: /Full Test Flow/i }).click({ trial: true });
-  await page.getByRole('link', { name: /Post Evals/i }).click({ trial: true });
-  await page.getByRole('link', { name: /Project Manager/i }).click({ trial: true });
+  const projectLinks = [
+    { name: /Full Test Flow/i, href: 'https://github.com/mchlwall/full-test-flow' },
+    { name: /Post Evals/i, href: 'https://github.com/mchlwall/post-evals' },
+    { name: /Project Manager/i, href: 'https://github.com/mchlwall/project-manager' },
+  ];
+  for (const link of projectLinks) {
+    await page.getByRole('link', { name: link.name }).click({ trial: true });
+    expect(page.getByRole('link', { name: link.name })).toHaveAttribute('href', link.href);
+  }
   
   // email link
-  await page.getByTestId('email-link').scrollIntoViewIfNeeded();
-  await page.getByTestId('email-link').click({ trial: true });
+  const emailLink = page.getByTestId('email-link');
+  await emailLink.scrollIntoViewIfNeeded();
+  await expect(emailLink).toBeVisible();
+  await emailLink.click({ trial: true });
+  await expect(emailLink).toHaveAttribute('href', 'mailto:mchlwall@gmail.com');
+  
 
   // Social links
-  await page.getByRole('link', { name: 'GitHub' }).click({ trial: true });
-  await page.getByRole('link', { name: 'LinkedIn' }).click({ trial: true });
-  await page.getByRole('link', { name: 'Email' }).click({ trial: true });
+  const socialLinks = [
+    { name: 'GitHub', href: 'https://github.com/mchlwall' },
+    { name: 'LinkedIn', href: 'https://www.linkedin.com/in/mchlwall' },
+    { name: 'Email', href: 'mailto:mchlwall@gmail.com' },
+  ];
+  for (const link of socialLinks) {
+    await page.getByRole('link', { name: link.name }).click({ trial: true });
+    expect(page.getByRole('link', { name: link.name })).toHaveAttribute('href', link.href);
+  }
 
   // CV link
-  await page.getByRole('link', { name: 'Download CV' }).click({ trial: true });
+  // intercept the download event here to verify it
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('link', { name: 'Download CV' }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe('michael-wall-cv.pdf');
 });
