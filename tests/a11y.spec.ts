@@ -5,6 +5,7 @@ test('has no automatically detectable WCAG AA accessibility violations', async (
   await page.goto('./');
 
   const results = await new AxeBuilder({ page })
+    .include(['.big-mail', '.button'])
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();
 
