@@ -10,19 +10,19 @@ test.describe('Portfolio page health', () => {
     consoleErrors = [];
     failedResponses = [];
 
-    // 1. Uncaught exceptions in page scripts
+    // Uncaught exceptions in page scripts
     page.on('pageerror', (err: Error) => {
       pageErrors.push(err);
     });
 
-    // 2. Explicit console.error calls (and browser error logs)
+    // Explicit console.error calls (and browser error logs)
     page.on('console', (msg: ConsoleMessage) => {
       if (msg.type() === 'error') {
         consoleErrors.push(msg.text());
       }
     });
 
-    // 3. HTTP 4xx/5xx responses (e.g., missing CSS, JS, or images on your site)
+    // HTTP 4xx/5xx responses (e.g., missing CSS, JS, or images on your site)
     page.on('response', (res: Response) => {
       const url = res.url();
       // Scope to your own site/assets so third-party 429s or ad/analytics blocks don't flake

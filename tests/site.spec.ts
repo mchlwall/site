@@ -47,12 +47,4 @@ test('full page functionality', async ({ page }) => {
   await page.getByRole('link', { name: 'Download CV' }).click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toBe('michael-wall-cv.pdf');
-  
-
-  // other
-  /* 
-  - add a mobile browser seperate test - check centering and rendering
-  - add a beforeEach js listener check
-  - try add a a11y test using axe-core/playwright
-  */
 });
