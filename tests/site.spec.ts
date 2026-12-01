@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 // to do - add selectors file
 
-test('has page elements', async ({ page }) => {
+test('full page functionality', async ({ page }) => {
   await page.goto('/site');
 
   // Main elements
@@ -12,18 +12,17 @@ test('has page elements', async ({ page }) => {
   expect(await badge.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
   
   // projects
-  await page.getByRole('link', { name: /Full Test Flow/i }).click({ trial: true });
-  expect(page.getByRole('link', { name: /Full Test Flow/i })).toHaveAttribute('href', 'https://github.com/mchlwall/full-test-flow'); // dupe selector here
-  await page.getByRole('link', { name: /Post Evals/i }).click({ trial: true });
-  expect(page.getByRole('link', { name: /Post Evals/i })).toHaveAttribute('href', 'https://github.com/mchlwall/post-evals');
-  await page.getByRole('link', { name: /Project Manager/i }).click({ trial: true });
-  expect(page.getByRole('link', { name: /Project Manager/i })).toHaveAttribute('href', 'https://github.com/mchlwall/project-manager');
-
+  const projectLinks = [
+    { name: /Full Test Flow/i, href: 'https://github.com/mchlwall/full-test-flow' },
+    { name: /Post Evals/i, href: 'https://github.com/mchlwall/post-evals' },
+    { name: /Project Manager/i, href: 'https://github.com/mchlwall/project-manager' },
+  ];
+  for (const link of projectLinks) {
+    await page.getByRole('link', { name: link.name }).click({ trial: true });
+    expect(page.getByRole('link', { name: link.name })).toHaveAttribute('href', link.href);
+  }
   
   // email link
-  // await page.getByTestId('email-link').scrollIntoViewIfNeeded();
-  // await page.getByTestId('email-link').click({ trial: true });
-  
   const emailLink = page.getByTestId('email-link');
   await emailLink.scrollIntoViewIfNeeded();
   await expect(emailLink).toBeVisible();
@@ -32,22 +31,23 @@ test('has page elements', async ({ page }) => {
   
 
   // Social links
-  await page.getByRole('link', { name: 'GitHub' }).click({ trial: true });
-  expect(page.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/mchlwall');
-  await page.getByRole('link', { name: 'LinkedIn' }).click({ trial: true });
-  expect(page.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', 'https://www.linkedin.com/in/mchlwall');
-  await page.getByRole('link', { name: 'Email' }).click({ trial: true });
-  expect(page.getByRole('link', { name: 'Email' })).toHaveAttribute('href', 'mailto:mchlwall@gmail.com');
+  const socialLinks = [
+    { name: 'GitHub', href: 'https://github.com/mchlwall' },
+    { name: 'LinkedIn', href: 'https://www.linkedin.com/in/mchlwall' },
+    { name: 'Email', href: 'mailto:mchlwall@gmail.com' },
+  ];
+  for (const link of socialLinks) {
+    await page.getByRole('link', { name: link.name }).click({ trial: true });
+    expect(page.getByRole('link', { name: link.name })).toHaveAttribute('href', link.href);
+  }
 
   // CV link
-  await page.getByRole('link', { name: 'Download CV' }).click({ trial: true });
-  // intercept the download event here and verify it
-  /*
+  // intercept the download event here to verify it
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('link', { name: 'Download CV' }).click();
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toBe('michael-wall-cv.pdf');
-  */
+  
 
   // other
   /* 
